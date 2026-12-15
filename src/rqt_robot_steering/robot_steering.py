@@ -42,9 +42,10 @@ try:
 except ImportError:
     # Qt 5: QShortcut lives in QtWidgets
     from python_qt_binding.QtWidgets import QShortcut
-from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile
 from rqt_gui_py.plugin import Plugin
+
+from .parameters import declare_parameters, get_parameter
 
 
 class RobotSteering(Plugin):
@@ -57,12 +58,7 @@ class RobotSteering(Plugin):
 
         self._node = context.node
 
-        self._node.declare_parameter('default_topic', Parameter.Type.STRING)
-        self._node.declare_parameter('default_stamped', Parameter.Type.BOOL)
-        self._node.declare_parameter('default_vx_min', Parameter.Type.DOUBLE)
-        self._node.declare_parameter('default_vx_max', Parameter.Type.DOUBLE)
-        self._node.declare_parameter('default_vw_min', Parameter.Type.DOUBLE)
-        self._node.declare_parameter('default_vw_max', Parameter.Type.DOUBLE)
+        declare_parameters(self._node)
 
         self._publisher = None
         self._publisher_stamped = None
@@ -383,48 +379,24 @@ class RobotSteering(Plugin):
             'vw_min', self._widget.min_z_angular_double_spin_box.value())
 
     def restore_settings(self, plugin_settings, instance_settings):
+        # A parameter takes precedence over the saved setting.
         value = instance_settings.value('topic', '/cmd_vel')
-        value = self._node.get_parameter_or('default_topic', value)
-        if isinstance(value, Parameter):
-            value = value.get_parameter_value().string_value
-        self._widget.topic_line_edit.setText(value)
+        parameter = get_parameter(self._node, 'default_topic')
+        self._widget.topic_line_edit.setText(value if parameter is None else parameter)
 
         value = self._widget.stamped_check_box.isChecked()
         if instance_settings.contains('stamped'):
             value = instance_settings.value('stamped', value) in ['true', 'True']
-        value = self._node.get_parameter_or('default_stamped', value)
-        if isinstance(value, Parameter):
-            value = value.get_parameter_value().bool_value
-        self._widget.stamped_check_box.setChecked(value)
+        parameter = get_parameter(self._node, 'default_stamped')
+        self._widget.stamped_check_box.setChecked(value if parameter is None else parameter)
 
-        value = self._widget.max_x_linear_double_spin_box.value()
-        if instance_settings.contains('vx_max'):
-            value = float(instance_settings.value('vx_max', value))
-        value = self._node.get_parameter_or('default_vx_max', value)
-        if isinstance(value, Parameter):
-            value = value.get_parameter_value().double_value
-        self._widget.max_x_linear_double_spin_box.setValue(value)
-
-        value = self._widget.min_x_linear_double_spin_box.value()
-        if instance_settings.contains('vx_min'):
-            value = float(instance_settings.value('vx_min', value))
-        value = self._node.get_parameter_or('default_vx_min', value)
-        if isinstance(value, Parameter):
-            value = value.get_parameter_value().double_value
-        self._widget.min_x_linear_double_spin_box.setValue(value)
-
-        value = self._widget.max_z_angular_double_spin_box.value()
-        if instance_settings.contains('vw_max'):
-            value = float(instance_settings.value('vw_max', value))
-        value = self._node.get_parameter_or('default_vw_max', value)
-        if isinstance(value, Parameter):
-            value = value.get_parameter_value().double_value
-        self._widget.max_z_angular_double_spin_box.setValue(value)
-
-        value = self._widget.min_z_angular_double_spin_box.value()
-        if instance_settings.contains('vw_min'):
-            value = float(instance_settings.value('vw_min', value))
-        value = self._node.get_parameter_or('default_vw_min', value)
-        if isinstance(value, Parameter):
-            value = value.get_parameter_value().double_value
-        self._widget.min_z_angular_double_spin_box.setValue(value)
+        for key, spin_box in [
+                ('vx_max', self._widget.max_x_linear_double_spin_box),
+                ('vx_min', self._widget.min_x_linear_double_spin_box),
+                ('vw_max', self._widget.max_z_angular_double_spin_box),
+                ('vw_min', self._widget.min_z_angular_double_spin_box)]:
+            value = spin_box.value()
+            if instance_settings.contains(key):
+                value = float(instance_settings.value(key, value))
+            parameter = get_parameter(self._node, 'default_' + key)
+            spin_box.setValue(value if parameter is None else parameter)

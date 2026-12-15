@@ -28,6 +28,10 @@ How it works
   driver) can take control of the robot.
 * ``TwistStamped`` messages have the current time in ``header.stamp`` and an
   empty ``header.frame_id``.
+* When the plugin is closed while the robot is moving, it sends one message
+  with zeros, so that the robot stops.
+  This is not possible after ``Ctrl+C`` in the terminal, because ROS is already
+  shut down; stop the robot before.
 
 Starting it
 -----------

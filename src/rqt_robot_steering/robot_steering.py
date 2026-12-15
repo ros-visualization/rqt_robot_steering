@@ -42,6 +42,7 @@ try:
 except ImportError:
     # Qt 5: QShortcut lives in QtWidgets
     from python_qt_binding.QtWidgets import QShortcut
+from rclpy.duration import Duration
 from rclpy.parameter import Parameter
 from rclpy.qos import QoSProfile
 from rqt_gui_py.plugin import Plugin
@@ -363,10 +364,27 @@ class RobotSteering(Plugin):
             self._publisher_stamped = None
 
     def shutdown_plugin(self):
+        self._send_stop_on_shutdown()
         self._update_parameter_timer.stop()
         if self._update_topic_type_timer is not None:
             self._update_topic_type_timer.stop()
         self._unregister_publisher()
+
+    def _send_stop_on_shutdown(self):
+        # Stop the robot when the plugin is closed while it is moving:
+        # without this, the robot keeps the last velocity it received.
+        if self.zero_cmd_sent:
+            return
+        publisher = self._publisher_stamped if self._use_stamped else self._publisher
+        if publisher is None:
+            return
+        try:
+            self._send_twist(0.0, 0.0)
+            # Give the message time to arrive before the publisher is destroyed.
+            publisher.wait_for_all_acked(Duration(seconds=0.5))
+        except Exception as e:
+            # With Ctrl+C in the terminal, ROS is already shut down.
+            print('Could not send the stop command: %s' % e)
 
     def save_settings(self, plugin_settings, instance_settings):
         instance_settings.set_value(

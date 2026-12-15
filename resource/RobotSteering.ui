@@ -77,7 +77,7 @@
           </size>
          </property>
          <property name="toolTip">
-          <string>Increase linear  velocity</string>
+          <string>Increase linear velocity</string>
          </property>
          <property name="text">
           <string>+</string>
@@ -106,7 +106,7 @@
           </size>
          </property>
          <property name="toolTip">
-          <string>Reset linear  velocity</string>
+          <string>Reset linear velocity</string>
          </property>
          <property name="text">
           <string>0</string>
@@ -135,7 +135,7 @@
           </size>
          </property>
          <property name="toolTip">
-          <string>Decrease linear  velocity</string>
+          <string>Decrease linear velocity</string>
          </property>
          <property name="text">
           <string>-</string>
@@ -171,7 +171,7 @@
        <item>
         <widget class="QDoubleSpinBox" name="max_x_linear_double_spin_box">
          <property name="toolTip">
-          <string>Maximum linear  velocity</string>
+          <string>Maximum linear velocity</string>
          </property>
          <property name="maximum">
           <double>10.000000000000000</double>
@@ -203,7 +203,7 @@
           <string>Current linear velocity</string>
          </property>
          <property name="text">
-          <string>0.0 m/s</string>
+          <string>0.00 m/s</string>
          </property>
         </widget>
        </item>
@@ -223,7 +223,7 @@
        <item>
         <widget class="QDoubleSpinBox" name="min_x_linear_double_spin_box">
          <property name="toolTip">
-          <string>Minimum linear  velocity</string>
+          <string>Minimum linear velocity</string>
          </property>
          <property name="minimum">
           <double>-10.000000000000000</double>
@@ -396,7 +396,7 @@
         <string>Current angular velocity</string>
        </property>
        <property name="text">
-        <string>0.0 rad/s</string>
+        <string>0.00 rad/s</string>
        </property>
       </widget>
      </item>

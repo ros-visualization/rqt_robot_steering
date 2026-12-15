@@ -193,7 +193,12 @@ class RobotSteering(Plugin):
         self._update_parameter_timer.start(100)
         self.zero_cmd_sent = False
 
-        self._update_topic_type_timer = None
+        # single-shot timer to create the publisher after the stamped option
+        # changes; reused every time instead of creating a new one
+        self._update_topic_type_timer = QTimer(self)
+        self._update_topic_type_timer.setSingleShot(True)
+        self._update_topic_type_timer.setInterval(100)
+        self._update_topic_type_timer.timeout.connect(self._on_topic_type_changed)
 
     @Slot(str)
     def _on_topic_changed(self, topic):
@@ -217,15 +222,10 @@ class RobotSteering(Plugin):
         self._unregister_publisher()
         self._use_stamped = state
         # we can't change this in the same slot or we get a type error from rcl
-        self._update_topic_type_timer = QTimer(self)
-        self._update_topic_type_timer.timeout.connect(
-            self._on_topic_type_changed)
-        self._update_topic_type_timer.start(100)
+        self._update_topic_type_timer.start()
 
     def _on_topic_type_changed(self):
         topic = self._widget.topic_line_edit.text()
-        if self._update_topic_type_timer is not None:
-            self._update_topic_type_timer.stop()
         if topic == '':
             return
         try:
@@ -364,8 +364,7 @@ class RobotSteering(Plugin):
 
     def shutdown_plugin(self):
         self._update_parameter_timer.stop()
-        if self._update_topic_type_timer is not None:
-            self._update_topic_type_timer.stop()
+        self._update_topic_type_timer.stop()
         self._unregister_publisher()
 
     def save_settings(self, plugin_settings, instance_settings):

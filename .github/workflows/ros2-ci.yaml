@@ -5,6 +5,7 @@ on: [push, pull_request]
 jobs:
   rqt_robot_steering:
     strategy:
+      fail-fast: false
       matrix:
         env:
           - {ROS_DISTRO: rolling, ROS_REPO: testing}

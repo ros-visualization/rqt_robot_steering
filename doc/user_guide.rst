@@ -139,7 +139,9 @@ For example:
 
    $ ros2 run rqt_robot_steering rqt_robot_steering --ros-args -p default_topic:=/turtle1/cmd_vel -p default_stamped:=false -p default_vx_max:=2.0
 
-Write the velocities with a decimal point, for example ``2.0``.
+The velocities can also be written as integers, for example ``2``.
+A parameter with the wrong type is ignored with a warning.
+In ``rqt``, the parameters apply to every *Robot Steering* that you open.
 
 Saved settings
 --------------

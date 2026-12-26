@@ -1,30 +1,21 @@
-# RQT Robot Steering
+# rqt_robot_steering
 
-This package contains the `rqt_robot_steering` node, an RQT plugin which publishes a Twist (or TwistStamped) containing X linear and Z angular velocities.
-This is intended for 2D navigation scenarios.
+`rqt_robot_steering` is an [rqt](https://docs.ros.org/en/rolling/p/rqt/) plugin to drive a mobile robot by hand.
+It publishes a `geometry_msgs/msg/TwistStamped` (or `Twist`) message with the X linear and Z angular velocities, for 2D navigation.
 
-![preview of the gui](./gui_preview.png)
+![rqt_robot_steering](https://raw.githubusercontent.com/ros-visualization/rqt_robot_steering/rolling/doc/images/overview.png)
 
-Settings like the topic name and window size are saved to and restored from `~/.config/ros.org/rqt_gui.ini`.
-
-## Example
-
-```bash
-ros2 run rqt_robot_steering rqt_robot_steering --ros-args -p default_topic:=my_topic -p default_stamped:=true -p default_vx_max:=2.2
+```console
+$ ros2 run rqt_robot_steering rqt_robot_steering
 ```
 
-## Published Topics
+By default it publishes on `/cmd_vel`.
+Robots use different topic names and message types, so set them in the window or with parameters, for example for `turtlesim`:
 
-By default, publisheds to `/cmd_vel`.
-The topic name can be changed in the GUI, and will be saved/restored if the GUI is closed cleanly (not Ctrl+C).
-You can override this topic name using ROS parameters.
+```console
+$ ros2 run rqt_robot_steering rqt_robot_steering --ros-args -p default_topic:=/turtle1/cmd_vel -p default_stamped:=false
+```
 
-## Parameters
+The topic, the message type and the velocity limits are saved in `~/.config/ros.org/rqt_gui.ini` and restored the next time.
 
-- `default_topic` (string) - The topic name to publish on
-- `default_stamped` (bool) - Whether to publish `Twist` or `TwistStamped`
-- `default_vx_min` (double) - The minimum X velocity in m/s, used by the vertical slider.
-- `default_vx_max` (double) - The maximum X velocity in m/s, used by the vertical slider.
-- `default_vw_min` (double) - The minimum Z velocity in rad/s, used by the horizontal slider.
-- `default_vw_max` (double) - The maximum Z velocity in rad/s, used by the horizontal slider.
-
+See the [documentation](https://docs.ros.org/en/rolling/p/rqt_robot_steering/) for the user guide, the keyboard shortcuts, the parameters and the tutorials.
